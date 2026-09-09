@@ -1,0 +1,12 @@
+{
+  "upstream": "https://github.com/nagadomi/nunif",
+  "module_ids": [
+    "waifu2x-unlimited"
+  ],
+  "module_name": "waifu2x-unlimited ONNX 本地推理",
+  "module_version": "0.1.0",
+  "adapted_from": "https://github.com/PegionFish/EntryPoint",
+  "entrypoint_commit": "9182f3ed",
+  "synced_at": "2026-09-09",
+  "models": []
+}

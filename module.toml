@@ -1,0 +1,73 @@
+# waifu2x-unlimited 模块清单 —— unlimited:waifu2x（unlimited.waifu2x.net）
+# 浏览器版演示的本地化接入：nunif ONNX 权重 + onnxruntime 进程内推理。
+# 与 modules/waifu2x（PyTorch CLI 链）的关系：同源模型、不同执行栈；
+# 本模块不依赖 torch、不克隆 nunif（见 README「与 waifu2x 模块的关系」）。
+# 上游参照：waifu2x/unlimited_waifu2x/public_html/script.js（编排移植见
+# unlimited_runner.py 模块注解）。
+
+[module]
+id = "waifu2x-unlimited"
+name = "waifu2x-unlimited"
+version = "0.1.0"
+description = "waifu2x-unlimited 图像超分/降噪（nunif ONNX 权重 + onnxruntime，含 swin_unet 4x 与 cunet）"
+category = "image"
+genre = "upscale"
+authors = ["EntryPoint Community"]
+license = "MIT"
+homepage = "https://github.com/nagadomi/nunif"
+tags = ["image", "upscale", "super-resolution", "denoise", "waifu2x", "onnx", "experimental"]
+
+[runtime]
+type = "python"
+python_version = ">=3.10,<3.13"
+requirements = "requirements.txt"
+entrypoint = "adapter.py"
+start_command = "{venv_python} {MODULE_DIR}/{entrypoint}"
+
+[compute]
+# requirements 默认 onnxruntime CPU 构建：EP_BACKEND=cuda 时仅当运行环境
+# 实际含 CUDAExecutionProvider 才启用 GPU，否则自动回退 CPU EP（见 README
+# 「启用 CUDA」）。default 取 cpu 与默认依赖一致。
+backends = ["cuda", "cpu"]
+default_backend = "cpu"
+vram_estimate_mb = 4000
+min_vram_mb = 2000
+
+[interface]
+type = "http"
+health_endpoint = "/health"
+ready_timeout_secs = 600   # 首次 701MB zip 惰性解压余量
+
+# ---- 权重：unlimited 演示站同款 ONNX 一体包（单变体）----
+# zip 内层多一级 onnx_models/：{swin_unet/{art,art_scan,photo}, cunet/art,
+# utils}；arch/style/method 参数运行时选型，不做多变体拆分。
+# 下载落位 EP_MODEL_DIR/<target_dir>，adapter 惰性解压为
+# `<target_dir>/<原文件名>-extracted/`。
+
+[[models]]
+id = "onnx-20250502"
+name = "waifu2x ONNX models (20250502, unlimited)"
+source = "url"
+url = "https://github.com/nagadomi/nunif/releases/download/0.0.0/waifu2x_onnx_models_20250502.zip"
+target_dir = "waifu2x-onnx-20250502"
+size_estimate_mb = 701
+default = true
+
+# ---- capability：图像超分/降噪（unlimited 演示为纯图像，无视频链） ----
+
+[[interface.capabilities]]
+name = "upscale_image"
+description = "waifu2x-unlimited 图像超分与降噪（swin_unet/cunet ONNX，unlimited 演示站同款推理编排）"
+input_type = "image"
+output_type = "file"
+max_file_size_mb = 100
+
+[interface.capabilities.params]
+arch = { type = "select", options = ["swin_unet", "cunet"], default = "swin_unet", description = "模型架构：swin_unet=全 style/全倍率 / cunet=仅 art、最高 2x" }
+style = { type = "select", options = ["art", "photo", "art_scan"], default = "art", description = "模型风格：art=动漫插画 / photo=照片 / art_scan=漫画扫描（cunet 仅 art）" }
+method = { type = "select", options = ["noise_scale", "scale", "noise", "noise_scale4x", "scale4x"], default = "noise_scale", description = "处理方式：noise_scale=降噪+2x / scale=仅 2x / noise=仅降噪 / *_4x=降噪+4x 或 4x（cunet 无 4x）" }
+noise_level = { type = "integer", default = 0, min = 0, max = 3, description = "降噪等级（0=不降噪；method 为 noise* 时生效）" }
+tta_level = { type = "integer", default = 0, min = 0, max = 3, description = "TTA 等级 0-3（越高越慢越稳；unlimited 演示同款 tta_split/merge）" }
+tile_size = { type = "integer", default = 256, min = 64, max = 1024, description = "瓦片边长基准（按上游 calc_tile_size 归整：swin_unet 向上凑合法值，cunet 按倍率重算，实际值可略大）" }
+alpha = { type = "boolean", default = true, description = "保留透明通道（输入无 alpha 时忽略）" }
+format = { type = "select", options = ["png", "webp"], default = "png", description = "输出图片格式" }

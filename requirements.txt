@@ -1,0 +1,18 @@
+# waifu2x-unlimited 模块依赖 —— onnxruntime 进程内推理，无 torch / 无 git。
+# 上游 unlimited:waifu2x 浏览器版同款权重（waifu2x_onnx_models_20250502.zip）
+# + numpy/PIL 编排（unlimited_runner.py，script.js 移植）。
+
+# ---- 推理运行时 ----
+# CPU 构建（wheel 约 16MB，部署友好）。要启用 CUDA EP：同 venv 内换成
+# onnxruntime-gpu（CUDA 12 + cuDNN 9，含 nvidia-* 依赖组），并置
+# EP_BACKEND=cuda；未装 gpu 构建时 EP_BACKEND=cuda 自动回退 CPU EP。
+onnxruntime>=1.19,<2
+numpy>=1.24
+
+# ---- 图像 IO ----
+pillow>=10.0
+
+# ---- adapter 基础（与 realesr / waifu2x / comfyui-bridge 同基线）----
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+python-multipart>=0.0.6
