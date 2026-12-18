@@ -3,7 +3,7 @@
 本仓库是 [EntryPoint](https://github.com/PegionFish/EntryPoint) 对上游
 [waifu2x-unlimited ONNX 本地推理](https://github.com/nagadomi/nunif) 的适配层镜像，反向同步自主仓库。
 
-- 同步自: https://github.com/PegionFish/EntryPoint（source commit: `9182f3ed`，2026-09-09）
+- 同步自: https://github.com/PegionFish/EntryPoint（source commit: `ed280bcc`，2026-12-18）
 - GitHub 插件 repo: https://github.com/PegionFish/EntryPoint_waifu2x-unlimited
 - 上游: https://github.com/nagadomi/nunif
 - 主仓库对应目录: modules/waifu2x-unlimited

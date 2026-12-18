@@ -79,3 +79,9 @@ python -m pytest tests -q -k real
 
 执行器注入的 `output_path` 透传消费；`staging_dir` / `output_format`
 声明残留不消费，校验时忽略（与 waifu2x adapter 同约定）。
+
+## 模型下载源（2026-12-13 ModelScope 核实）
+
+- `onnx-20250502`：ModelScope 无 nagadomi/nunif 的 `waifu2x_onnx_models_20250502.zip`
+  （`deepghs/waifu2x_onnx` 为另一套权重，布局与本模块 `onnx_models/` 契约不符）
+  → **保留 nunif GitHub Release 直链**。

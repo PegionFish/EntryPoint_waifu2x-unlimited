@@ -46,6 +46,7 @@ ready_timeout_secs = 600   # 首次 701MB zip 惰性解压余量
 
 [[models]]
 id = "onnx-20250502"
+capabilities = ["upscale_image"]
 name = "waifu2x ONNX models (20250502, unlimited)"
 source = "url"
 url = "https://github.com/nagadomi/nunif/releases/download/0.0.0/waifu2x_onnx_models_20250502.zip"
@@ -57,6 +58,7 @@ default = true
 
 [[interface.capabilities]]
 name = "upscale_image"
+extension = "image.upscale"
 description = "waifu2x-unlimited 图像超分与降噪（swin_unet/cunet ONNX，unlimited 演示站同款推理编排）"
 input_type = "image"
 output_type = "file"
